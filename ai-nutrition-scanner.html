@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI Food Nutrition Scanner</title>
+<meta name="description" content="Scan food and get instant nutrition analysis powered by AI">
+<meta name="theme-color" content="#2ecc71">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #2ecc71;
+    --secondary: #27ae60;
+    --bg: #f4fff7;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --text-muted: #6b7280;
+    --shadow: 0 4px 20px rgba(46,204,113,0.15);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+    --radius: 16px;
+    --nav-height: 65px;
+  }
+  .dark {
+    --bg: #0f1923;
+    --card: #1a2535;
+    --text: #e8f5e9;
+    --text-muted: #90a4ae;
+    --shadow: 0 4px 20px rgba(0,0,0,0.4);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; font-family:'Inter',sans-serif; }
+  body { background:var(--bg); color:var(--text); transition:background 0.3s,color 0.3s; }
+
+  /* SPLASH */
+  #splash {
+    position:fixed; inset:0; z-index:9999;
+    background: linear-gradient(160deg, #27ae60 0%, #2ecc71 50%, #a8edbd 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    animation: splashFade 0.6s ease 2.4s forwards;
+  }
+  @keyframes splashFade { to { opacity:0; pointer-events:none; } }
+  .splash-logo {
+    width:110px; height:110px; background:rgba(255,255,255,0.2); border-radius:28px;
+    display:flex; align-items:center; justify-content:center; font-size:52px; margin-bottom:20px;
+    animation: splashPop 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  @keyframes splashPop { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+  .splash-title {
+    font-family:'Poppins',sans-serif; font-size:26px; font-weight:800; color:#fff;
+    animation: splashSlide 0.7s ease 0.6s both;
+  }
+  .splash-sub { font-size:13px; color:rgba(255,255,255,0.8); margin-top:6px; animation: splashSlide 0.7s ease 0.8s both; }
+  @keyframes splashSlide { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .splash-loader { margin-top:50px; width:48px; height:4px; background:rgba(255,255,255,0.3); border-radius:4px; overflow:hidden; animation:splashSlide 0.7s ease 1s both; }
+  .splash-loader-bar { height:100%; background:#fff; border-radius:4px; animation:loadBar 2.2s ease 0.8s both; }
+  @keyframes loadBar { from{width:0} to{width:100%} }
+
+  /* APP SHELL */
+  #app { position:fixed; inset:0; display:flex; flex-direction:column; overflow:hidden; }
+  .top-bar {
+    padding:12px 18px 10px; background:var(--card); border-bottom:1px solid rgba(46,204,113,0.12);
+    display:flex; align-items:center; justify-content:space-between;
+    box-shadow:var(--shadow-sm); z-index:100; flex-shrink:0;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .top-bar-title { font-family:'Poppins',sans-serif; font-size:18px; font-weight:700; color:var(--primary); }
+  .top-bar-actions { display:flex; gap:10px; align-items:center; }
+  .icon-btn { width:36px; height:36px; border-radius:50%; border:none; background:var(--bg); color:var(--text); font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s; }
+  .icon-btn:active { transform:scale(0.9); }
+  #backBtn { background:rgba(46,204,113,0.12); color:var(--primary); font-size:16px; }
+  .back-arrow-btn {
+    background: linear-gradient(135deg, #2ecc71, #27ae60) !important;
+    color: #fff !important;
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    box-shadow: 0 3px 12px rgba(46,204,113,0.4);
+    line-height: 1;
+    padding-bottom: 1px;
+  }
+  .back-arrow-btn:active { transform: scale(0.88) !important; }
+  .privacy-icon-btn {
+    font-size: 20px !important;
+    background: rgba(46,204,113,0.08) !important;
+    border: 1.5px solid rgba(46,204,113,0.25) !important;
+    border-radius: 10px !important;
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .lang-badge { padding:4px 10px; border-radius:20px; background:var(--bg); border:1.5px solid var(--primary); font-size:11px; font-weight:600; color:var(--primary); cursor:pointer; transition:all 0.2s; }
+
+  /* PAGES */
+  .pages { flex:1; overflow:hidden; position:relative; }
+  .page { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; padding-bottom:calc(var(--nav-height)+16px); transition:transform 0.35s cubic-bezier(0.4,0,0.2,1),opacity 0.3s; will-change:transform; }
+  .page.hidden { transform:translateX(100%); opacity:0; pointer-events:none; }
+  .page.slide-left { transform:translateX(-100%); opacity:0; pointer-events:none; }
+
+  /* BOTTOM NAV */
+  .bottom-nav { height:var(--nav-height); background:var(--card); border-top:1px solid rgba(46,204,113,0.12); display:flex; align-items:center; justify-content:space-around; box-shadow:0 -4px 20px rgba(0,0,0,0.06); flex-shrink:0; padding-bottom:env(safe-area-inset-bottom); }
+  .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; padding:6px 0; transition:all 0.2s; border:none; background:none; color:var(--text-muted); }
+  .nav-item.active { color:var(--primary); }
+  .nav-item i { font-size:20px; transition:transform 0.2s; }
+  .nav-item.active i { transform:scale(1.1); }
+  .nav-item span { font-size:10px; font-weight:600; letter-spacing:0.3px; }
+  .nav-dot { width:5px; height:5px; border-radius:50%; background:var(--primary); opacity:0; transition:opacity 0.2s; margin-top:-2px; }
+  .nav-item.active .nav-dot { opacity:1; }
+
+  /* COMMON */
+  .section-pad { padding:16px; }
+  .card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow-sm); overflow:hidden; transition:background 0.3s; }
+  .card-pad { padding:16px; }
+  .section-title { font-family:'Poppins',sans-serif; font-size:16px; font-weight:700; color:var(--text); margin-bottom:12px; }
+  .progress-bar { height:10px; background:#e5e7eb; border-radius:10px; overflow:hidden; margin-top:6px; }
+  .progress-fill { height:100%; border-radius:10px; background:linear-gradient(90deg,#2ecc71,#27ae60); transition:width 1s cubic-bezier(0.4,0,0.2,1); }
+  .btn-primary { background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; border:none; border-radius:14px; padding:14px 24px; font-family:'Poppins',sans-serif; font-size:15px; font-weight:600; cursor:pointer; transition:all 0.2s; box-shadow:0 4px 15px rgba(46,204,113,0.35); display:flex; align-items:center; justify-content:center; gap:10px; width:100%; }
+  .btn-primary:active { transform:scale(0.97); }
+  .btn-outline { background:transparent; color:var(--primary); border:2px solid var(--primary); border-radius:14px; padding:12px 20px; font-family:'Poppins',sans-serif; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:8px; width:100%; }
+  .btn-outline:active { background:var(--primary); color:#fff; }
+  input[type=number],input[type=text] { width:100%; padding:12px 14px; border:2px solid #e5e7eb; border-radius:12px; font-size:14px; font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); transition:border 0.2s; outline:none; }
+  input:focus { border-color:var(--primary); }
+  label { font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:5px; display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  /* HOME */
+  .home-hero { background:linear-gradient(135deg,#27ae60 0%,#2ecc71 100%); padding:24px 18px; border-radius:0 0 28px 28px; position:relative; overflow:hidden; }
+  .home-hero::before { content:''; position:absolute; top:-30px; right:-30px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,0.08); }
+  .hero-greeting { font-size:12px; color:rgba(255,255,255,0.8); font-weight:500; }
+  .hero-title { font-family:'Poppins',sans-serif; font-size:22px; font-weight:800; color:#fff; margin:4px 0 6px; }
+  .hero-sub { font-size:12px; color:rgba(255,255,255,0.75); }
+  .hero-emoji { font-size:60px; position:absolute; right:18px; top:50%; transform:translateY(-50%); filter:drop-shadow(0 4px 8px rgba(0,0,0,0.2)); }
+  .scan-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px; }
+  .scan-card { background:var(--card); border-radius:var(--radius); padding:20px 14px; text-align:center; box-shadow:var(--shadow-sm); cursor:pointer; transition:all 0.25s; border:2px solid transparent; }
+  .scan-card:active { transform:scale(0.97); border-color:var(--primary); }
+  .scan-card-icon { width:56px; height:56px; border-radius:18px; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-size:26px; }
+  .scan-card-icon.green { background:linear-gradient(135deg,#d4efdf,#a9dfbf); }
+  .scan-card-icon.blue { background:linear-gradient(135deg,#d6eaf8,#a9cce3); }
+  .scan-card-icon.purple { background:linear-gradient(135deg,#e8daef,#d2b4de); }
+  .scan-card-icon.orange { background:linear-gradient(135deg,#fdebd0,#f5cba7); }
+  .scan-card-title { font-family:'Poppins',sans-serif; font-size:13px; font-weight:700; color:var(--text); }
+  .scan-card-sub { font-size:11px; color:var(--text-muted); margin-top:2px; }
+  .quick-stats { margin:0 16px; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stat-mini { background:var(--card); border-radius:14px; padding:12px 8px; text-align:center; box-shadow:var(--shadow-sm); }
+  .stat-mini-num { font-family:'Poppins',sans-serif; font-size:18px; font-weight:800; color:var(--primary); }
+  .stat-mini-label { font-size:10px; color:var(--text-muted); font-weight:500; margin-top:2px; }
+
+  /* SCAN */
+  .scan-upload-area { margin:16px; border:2.5px dashed var(--primary); border-radius:20px; padding:30px 20px; text-align:center; background:rgba(46,204,113,0.04); cursor:pointer; transition:all 0.2s; }
+  .scan-upload-area:active { background:rgba(46,204,113,0.1); }
+  .upload-icon { font-size:50px; margin-bottom:10px; }
+  .upload-title { font-family:'Poppins',sans-serif; font-size:15px; font-weight:700; margin-bottom:6px; }
+  .upload-sub { font-size:12px; color:var(--text-muted); }
+  #fileInput { display:none; }
+  .preview-img { width:100%; height:200px; object-fit:cover; border-radius:16px; display:none; margin-bottom:12px; }
+  .loading-overlay { display:none; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:14px; }
+  .spinner { width:50px; height:50px; border:4px solid rgba(46,204,113,0.2); border-top:4px solid var(--primary); border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .loading-text { font-size:14px; color:var(--text-muted); font-weight:500; }
+
+  /* RESULT */
+  .result-section { margin:0 16px; display:none; }
+  .food-name-card { background:linear-gradient(135deg,#27ae60,#2ecc71); border-radius:var(--radius); padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px; }
+  .food-emoji { font-size:44px; }
+  .food-name { font-family:'Poppins',sans-serif; font-size:20px; font-weight:800; color:#fff; }
+  .food-sub { font-size:12px; color:rgba(255,255,255,0.8); margin-top:2px; }
+  .nutrition-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .nutrition-card { background:var(--card); border-radius:14px; padding:14px; box-shadow:var(--shadow-sm); text-align:center; border-bottom:3px solid transparent; }
+  .nutrition-card.calories{border-color:#ff6b6b} .nutrition-card.protein{border-color:#4ecdc4} .nutrition-card.carbs{border-color:#ffe66d} .nutrition-card.fat{border-color:#ff9f43} .nutrition-card.fiber{border-color:#a29bfe} .nutrition-card.vitamins{border-color:#2ecc71}
+  .nutrition-val { font-family:'Poppins',sans-serif; font-size:22px; font-weight:800; color:var(--text); }
+  .nutrition-unit { font-size:11px; color:var(--text-muted); }
+  .nutrition-label { font-size:11px; font-weight:600; color:var(--text-muted); margin-top:2px; }
+  .nutrition-icon { font-size:18px; margin-bottom:4px; }
+  .section-header { padding:0 0 10px; font-family:'Poppins',sans-serif; font-size:15px; font-weight:700; }
+  .ingredient-item { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(0,0,0,0.04); font-size:13px; animation:fadeIn 0.4s ease both; }
+  .ingredient-dot { width:8px; height:8px; border-radius:50%; background:var(--primary); flex-shrink:0; }
+  .benefit-cards { display:flex; flex-direction:column; gap:8px; }
+  .benefit-card { background:var(--card); border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow-sm); animation:fadeIn 0.4s ease both; }
+  .benefit-icon { font-size:22px; width:36px; text-align:center; }
+  .benefit-text { font-size:13px; font-weight:500; flex:1; }
+  .accordion { background:var(--card); border-radius:12px; box-shadow:var(--shadow-sm); overflow:hidden; }
+  .accordion-header { padding:13px 16px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-weight:600; font-size:14px; }
+  .accordion-body { padding:0 16px; max-height:0; overflow:hidden; transition:max-height 0.35s,padding 0.35s; }
+  .accordion-body.open { max-height:200px; padding:12px 16px; }
+  .warning-item { font-size:13px; color:#e74c3c; display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .goal-tabs { display:flex; gap:8px; margin-bottom:12px; }
+  .goal-tab { flex:1; padding:10px 6px; border-radius:12px; border:2px solid #e5e7eb; background:var(--card); font-size:12px; font-weight:600; color:var(--text-muted); cursor:pointer; text-align:center; transition:all 0.2s; }
+  .goal-tab.active { border-color:var(--primary); background:rgba(46,204,113,0.08); color:var(--secondary); }
+  .goal-suggestion { background:rgba(46,204,113,0.08); border-left:3px solid var(--primary); border-radius:0 10px 10px 0; padding:12px; font-size:13px; line-height:1.6; }
+  .disclaimer { background:#fff9e6; border:1px solid #f0c040; border-radius:12px; padding:12px 14px; margin-bottom:12px; }
+  .disclaimer-text { font-size:12px; color:#856404; line-height:1.5; }
+
+  /* BMI */
+  .bmi-result { text-align:center; padding:20px; border-radius:var(--radius); display:none; flex-direction:column; align-items:center; gap:8px; }
+  .bmi-val { font-family:'Poppins',sans-serif; font-size:52px; font-weight:800; }
+  .bmi-cat { font-size:16px; font-weight:600; padding:5px 18px; border-radius:20px; }
+  .bmi-scale { width:100%; height:12px; border-radius:10px; margin-top:10px; background:linear-gradient(90deg,#3498db 0%,#2ecc71 30%,#f39c12 60%,#e74c3c 100%); position:relative; }
+  .bmi-pointer { position:absolute; top:-4px; width:20px; height:20px; border-radius:50%; background:#fff; border:3px solid #333; transform:translateX(-50%); transition:left 1s cubic-bezier(0.4,0,0.2,1); }
+  .bmi-ranges { display:flex; justify-content:space-between; margin-top:5px; font-size:10px; color:var(--text-muted); }
+
+  /* PROTEIN */
+  .protein-circle { width:140px; height:140px; margin:0 auto 20px; position:relative; display:flex; align-items:center; justify-content:center; }
+  .protein-circle svg { position:absolute; inset:0; transform:rotate(-90deg); }
+  .protein-circle-text { text-align:center; z-index:1; }
+  .protein-pct { font-family:'Poppins',sans-serif; font-size:28px; font-weight:800; color:var(--primary); }
+  .protein-label { font-size:11px; color:var(--text-muted); }
+  .food-log-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(0,0,0,0.05); font-size:13px; animation:fadeIn 0.3s ease both; }
+
+  /* HISTORY */
+  .history-item { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:10px; display:flex; align-items:center; gap:14px; box-shadow:var(--shadow-sm); cursor:pointer; transition:all 0.2s; animation:fadeIn 0.3s ease both; }
+  .history-item:active { transform:scale(0.98); }
+  .history-emoji { font-size:32px; width:44px; text-align:center; }
+  .history-name { font-family:'Poppins',sans-serif; font-size:14px; font-weight:700; }
+  .history-cal { font-size:12px; color:var(--text-muted); margin-top:2px; }
+  .history-time { font-size:11px; color:var(--text-muted); margin-left:auto; }
+  .empty-state { text-align:center; padding:50px 20px; }
+  .empty-icon { font-size:60px; margin-bottom:16px; opacity:0.4; }
+  .empty-text { font-size:14px; color:var(--text-muted); }
+
+  /* PRIVACY */
+  .privacy-section { margin:16px; }
+  .privacy-section h2 { font-family:'Poppins',sans-serif; font-size:18px; font-weight:700; margin-bottom:8px; }
+  .privacy-section h3 { font-size:14px; font-weight:600; margin:14px 0 6px; }
+  .privacy-section p,.privacy-section li { font-size:13px; line-height:1.7; color:var(--text-muted); }
+  .privacy-section ul { padding-left:18px; }
+
+  /* WEB INFO BANNER */
+  .web-info-banner {
+    background: linear-gradient(135deg, #e8f8f0, #d5f5e3);
+    border: 1.5px solid rgba(46,204,113,0.3);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #1a6b3c;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .dark .web-info-banner { background: rgba(46,204,113,0.08); color: #7dba9a; border-color: rgba(46,204,113,0.2); }
+  .web-info-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* SCAN ACTION GRID */
+  .scan-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .scan-action-btn {
+    border: none; border-radius: 18px; padding: 20px 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer; transition: all 0.22s; position: relative; overflow: hidden;
+  }
+  .scan-action-btn:active { transform: scale(0.95); }
+  .camera-btn {
+    background: linear-gradient(145deg, #27ae60, #2ecc71);
+    box-shadow: 0 6px 20px rgba(46,204,113,0.45);
+    color: #fff;
+  }
+  .gallery-btn {
+    background: var(--card);
+    border: 2px solid rgba(46,204,113,0.3);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+    color: var(--text);
+  }
+  .scan-action-icon { font-size: 38px; line-height: 1; }
+  .scan-action-label { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 800; }
+  .scan-action-hint { font-size: 11px; opacity: 0.75; }
+  .camera-btn .scan-action-hint { color: rgba(255,255,255,0.85); }
+  .gallery-btn .scan-action-hint { color: var(--text-muted); }
+  /*
+    =========================================
+    ADSTERRA AD PLACEMENT ZONES
+    Replace placeholder divs with real scripts
+    =========================================
+  */
+  .ad-container { width:100%; min-height:60px; background:rgba(0,0,0,0.03); border-radius:10px; display:flex; align-items:center; justify-content:center; margin:12px 0; font-size:11px; color:var(--text-muted); overflow:hidden; border:1px dashed rgba(0,0,0,0.08); }
+  .dark .ad-container { background:rgba(255,255,255,0.03); border-color:rgba(255,255,255,0.08); }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:calc(var(--nav-height)+16px); left:50%; transform:translateX(-50%) translateY(20px); background:#1a1a2e; color:#fff; padding:10px 18px; border-radius:22px; font-size:13px; font-weight:500; z-index:9998; opacity:0; transition:all 0.3s; pointer-events:none; white-space:nowrap; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  ::-webkit-scrollbar { width:3px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:rgba(46,204,113,0.3); border-radius:10px; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">🥗</div>
+  <div class="splash-title">NutriScan AI</div>
+  <div class="splash-sub">Instant Food Nutrition Analysis</div>
+  <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div id="app">
+  <!-- TOP BAR -->
+  <div class="top-bar" id="topBar">
+    <!-- Left slot: back button (hidden on home) or logo -->
+    <div id="topBarLeft" style="min-width:36px">
+      <button class="icon-btn back-arrow-btn" id="backBtn" onclick="goBack()" style="display:none">&#8592;</button>
+      <div class="top-bar-title" id="mainLogo">🌿 NutriScan AI</div>
+    </div>
+    <!-- Center title for sub-pages -->
+    <div id="pageTitle" style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:700;color:var(--primary);display:none"></div>
+    <div class="top-bar-actions">
+      <span class="lang-badge" id="langToggle" onclick="toggleLang()">हिं</span>
+      <button class="icon-btn" onclick="toggleDark()"><i class="fas fa-moon" id="darkIcon"></i></button>
+      <button class="icon-btn privacy-icon-btn" id="soundBtn" onclick="toggleSound()" title="Toggle Sound">🔊</button>
+      <button class="icon-btn privacy-icon-btn" id="privacyBtn" onclick="showPage('privacy')" title="Privacy Policy">🔐</button>
+    </div>
+  </div>
+
+  <div class="pages">
+
+    <!-- HOME PAGE -->
+    <div class="page" id="page-home">
+      <div class="home-hero">
+        <div class="hero-greeting" id="t-greeting">Good day! Ready to eat healthy?</div>
+        <div class="hero-title" id="t-heroTitle">What did you eat today? 🥦</div>
+        <div class="hero-sub" id="t-heroBmi">Scan food • Track protein • Calculate BMI</div>
+        <div class="hero-emoji">🥗</div>
+      </div>
+      <div style="margin:14px 16px 8px"><div class="section-title" id="t-todaySummary">Today's Summary</div></div>
+      <div class="quick-stats">
+        <div class="stat-mini"><div class="stat-mini-num" id="statScans">0</div><div class="stat-mini-label" id="t-scans">Scans</div></div>
+        <div class="stat-mini"><div class="stat-mini-num" id="statCals">0</div><div class="stat-mini-label" id="t-calories">Calories</div></div>
+        <div class="stat-mini"><div class="stat-mini-num" id="statProt">0g</div><div class="stat-mini-label" id="t-protein">Protein</div></div>
+      </div>
+      <div style="margin:14px 16px 8px"><div class="section-title" id="t-quickActions">Quick Actions</div></div>
+      <div class="scan-grid">
+        <div class="scan-card" onclick="showPage('scan');setTimeout(function(){triggerCamera(null)},200)">
+          <div class="scan-card-icon green">📷</div>
+          <div class="scan-card-title" id="t-camera">Camera Scan</div>
+          <div class="scan-card-sub" id="t-cameraSub">Live photo लें</div>
+        </div>
+        <div class="scan-card" onclick="showPage('scan');setTimeout(function(){triggerGallery(null)},200)">
+          <div class="scan-card-icon blue">🖼️</div>
+          <div class="scan-card-title" id="t-gallery">Gallery Upload</div>
+          <div class="scan-card-sub" id="t-gallerySub">Photo चुनें</div>
+        </div>
+        <div class="scan-card" onclick="showPage('bmi')">
+          <div class="scan-card-icon purple">⚖️</div>
+          <div class="scan-card-title" id="t-bmi">BMI Calculator</div>
+          <div class="scan-card-sub" id="t-bmiSub">Check your BMI</div>
+        </div>
+        <div class="scan-card" onclick="showPage('protein')">
+          <div class="scan-card-icon orange">💪</div>
+          <div class="scan-card-title" id="t-protTrack">Protein Tracker</div>
+          <div class="scan-card-sub" id="t-protTrackSub">Daily protein goal</div>
+        </div>
+      </div>
+      <!-- AD ZONE 1: HOME BOTTOM BANNER -->
+      <div style="margin:0 16px">
+        <!--
+          ==========================================
+          ADSTERRA AD ZONE 1: HOME BOTTOM BANNER
+          Paste your Adsterra banner script below:
+          ==========================================
+        -->
+        <div class="ad-container" id="adHomeBanner">
+          <span>📢 Ad Zone 1 – Home Banner (paste Adsterra script here)</span>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- SCAN PAGE -->
+    <div class="page hidden" id="page-scan">
+      <div class="section-pad">
+
+        <!-- ℹ️ Web App Info Banner -->
+        <div class="web-info-banner">
+          <span class="web-info-icon">ℹ️</span>
+          <span id="t-webInfo">यह Web App है। Camera button दबाने पर Android आपको choice देगा: <b>Camera</b> या <b>Gallery</b> — Camera चुनें।</span>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="scan-upload-area" id="uploadArea" onclick="showScanModal()">
+          <img id="previewImg" class="preview-img" alt="Preview">
+          <div id="uploadPrompt">
+            <div class="upload-icon">📸</div>
+            <div class="upload-title" id="t-uploadTitle">Tap to Scan Food</div>
+            <div class="upload-sub" id="t-uploadSub">Camera या Gallery से photo लें</div>
+          </div>
+          <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner"></div>
+            <div class="loading-text" id="t-analyzing">🤖 AI आपका खाना analyze कर रहा है...</div>
+          </div>
+        </div>
+
+        <!-- Big Camera & Gallery Buttons -->
+        <div class="scan-action-grid">
+          <button class="scan-action-btn camera-btn" onclick="triggerCamera(event)">
+            <div class="scan-action-icon">📷</div>
+            <div class="scan-action-label" id="t-btnCamera">Camera</div>
+            <div class="scan-action-hint">Live photo लें</div>
+          </button>
+          <button class="scan-action-btn gallery-btn" onclick="triggerGallery(event)">
+            <div class="scan-action-icon">🖼️</div>
+            <div class="scan-action-label" id="t-btnGallery">Gallery</div>
+            <div class="scan-action-hint">Photo चुनें</div>
+          </button>
+        </div>
+
+        <!-- RESULT -->
+        <div class="result-section" id="resultSection">
+          <div class="food-name-card">
+            <div class="food-emoji" id="resultEmoji">🥗</div>
+            <div>
+              <div class="food-name" id="resultName">Food Name</div>
+              <div class="food-sub" id="resultServing">Per 100g • Estimated values</div>
+            </div>
+          </div>
+          <div class="nutrition-grid">
+            <div class="nutrition-card calories"><div class="nutrition-icon">🔥</div><div class="nutrition-val" id="nCalories">-</div><div class="nutrition-unit">kcal</div><div class="nutrition-label" id="t-nCal">Calories</div></div>
+            <div class="nutrition-card protein"><div class="nutrition-icon">💪</div><div class="nutrition-val" id="nProtein">-</div><div class="nutrition-unit">g</div><div class="nutrition-label" id="t-nProt">Protein</div></div>
+            <div class="nutrition-card carbs"><div class="nutrition-icon">🌾</div><div class="nutrition-val" id="nCarbs">-</div><div class="nutrition-unit">g</div><div class="nutrition-label" id="t-nCarb">Carbs</div></div>
+            <div class="nutrition-card fat"><div class="nutrition-icon">🧈</div><div class="nutrition-val" id="nFat">-</div><div class="nutrition-unit">g</div><div class="nutrition-label" id="t-nFat">Fat</div></div>
+            <div class="nutrition-card fiber"><div class="nutrition-icon">🌿</div><div class="nutrition-val" id="nFiber">-</div><div class="nutrition-unit">g</div><div class="nutrition-label" id="t-nFib">Fiber</div></div>
+            <div class="nutrition-card vitamins"><div class="nutrition-icon">💊</div><div class="nutrition-val" id="nVit">-</div><div class="nutrition-unit">mg</div><div class="nutrition-label" id="t-nVit">Vitamins</div></div>
+          </div>
+
+          <!-- AD ZONE 2: RESULT NATIVE AD -->
+          <!--
+            ==========================================
+            ADSTERRA AD ZONE 2: RESULT NATIVE AD
+            Paste Adsterra Native Ad script below:
+            ==========================================
+          -->
+          <div class="ad-container" id="adResultNative">
+            <span>📢 Ad Zone 2 – Native Ad below nutrition data (paste Adsterra script here)</span>
+          </div>
+
+          <div class="card card-pad" style="margin-bottom:12px">
+            <div class="section-header" id="t-ingredients">🧪 Ingredients Breakdown</div>
+            <div id="ingredientsList"></div>
+          </div>
+          <div style="margin-bottom:12px">
+            <div class="section-header" id="t-benefits">✅ Health Benefits</div>
+            <div class="benefit-cards" id="benefitsList"></div>
+          </div>
+          <div class="accordion" style="margin-bottom:12px">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span id="t-sideEffects">⚠️ Side Effects &amp; Warnings</span>
+              <i class="fas fa-chevron-down" style="transition:transform 0.3s"></i>
+            </div>
+            <div class="accordion-body" id="sideEffectsBody"></div>
+          </div>
+          <div class="card card-pad" style="margin-bottom:12px">
+            <div class="section-header" id="t-dietGoal">🎯 Diet Goal Suggestion</div>
+            <div class="goal-tabs">
+              <div class="goal-tab active" id="gt-loss" onclick="selectGoal('loss',this)">⬇️ Loss</div>
+              <div class="goal-tab" id="gt-muscle" onclick="selectGoal('muscle',this)">💪 Muscle</div>
+              <div class="goal-tab" id="gt-gain" onclick="selectGoal('gain',this)">⬆️ Gain</div>
+            </div>
+            <div class="goal-suggestion" id="goalSuggestionText">Select a goal to get personalized advice.</div>
+          </div>
+          <div class="disclaimer">
+            <div class="disclaimer-text">⚠️ <strong id="t-disclaimerTitle">Disclaimer:</strong> <span id="t-disclaimerText">This app provides estimated nutritional values for educational purposes only. Not a substitute for professional medical or dietary advice.</span></div>
+          </div>
+          <button class="btn-primary" onclick="shareResult()" style="margin-bottom:12px">
+            <i class="fas fa-share-alt"></i><span id="t-share">Share Results</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BMI PAGE -->
+    <div class="page hidden" id="page-bmi">
+      <div class="section-pad">
+        <div style="margin-bottom:16px"><div class="section-title" id="t-bmiCalc">⚖️ BMI Calculator</div></div>
+        <div class="card card-pad" style="margin-bottom:14px">
+          <div style="margin-bottom:12px"><label id="t-weight">Weight (kg)</label><input type="number" id="bmiWeight" placeholder="e.g. 70" min="20" max="300"></div>
+          <div style="margin-bottom:14px"><label id="t-height">Height (cm)</label><input type="number" id="bmiHeight" placeholder="e.g. 170" min="100" max="250"></div>
+          <button class="btn-primary" onclick="calcBMI()"><i class="fas fa-calculator"></i><span id="t-calcBMI">Calculate BMI</span></button>
+        </div>
+        <div class="card card-pad bmi-result" id="bmiResult">
+          <div style="font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;color:var(--text-muted)">Your BMI</div>
+          <div class="bmi-val" id="bmiValue">-</div>
+          <div class="bmi-cat" id="bmiCategory">-</div>
+          <div style="width:100%">
+            <div class="bmi-scale"><div class="bmi-pointer" id="bmiPointer" style="left:35%"></div></div>
+            <div class="bmi-ranges"><span>Underweight</span><span>Normal</span><span>Overweight</span><span>Obese</span></div>
+          </div>
+          <div id="bmiAdvice" style="font-size:13px;color:var(--text-muted);text-align:center;margin-top:6px;line-height:1.6"></div>
+        </div>
+        <div class="card card-pad" style="margin-top:14px">
+          <div class="section-header" id="t-bmiChart">📊 BMI Categories</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#3498db;display:inline-block"></span>Underweight</span><span style="color:var(--text-muted)">&lt; 18.5</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#2ecc71;display:inline-block"></span>Normal</span><span style="color:var(--text-muted)">18.5 – 24.9</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#f39c12;display:inline-block"></span>Overweight</span><span style="color:var(--text-muted)">25 – 29.9</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#e74c3c;display:inline-block"></span>Obese</span><span style="color:var(--text-muted)">&gt; 30</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROTEIN TRACKER PAGE -->
+    <div class="page hidden" id="page-protein">
+      <div class="section-pad">
+        <div style="margin-bottom:16px"><div class="section-title" id="t-proteinTracker">💪 Daily Protein Tracker</div></div>
+        <div class="card card-pad" style="margin-bottom:14px">
+          <label id="t-dailyGoal">Daily Protein Goal (grams)</label>
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <input type="number" id="proteinGoalInput" placeholder="e.g. 120" style="flex:1">
+            <button class="btn-primary" style="width:auto;padding:12px 18px" onclick="setProteinGoal()"><i class="fas fa-check"></i></button>
+          </div>
+        </div>
+        <div class="card card-pad" style="margin-bottom:14px;text-align:center">
+          <div class="protein-circle">
+            <svg viewBox="0 0 140 140" width="140" height="140">
+              <circle cx="70" cy="70" r="58" fill="none" stroke="#e5e7eb" stroke-width="10"/>
+              <circle cx="70" cy="70" r="58" fill="none" stroke="#2ecc71" stroke-width="10" stroke-dasharray="364.4" stroke-dashoffset="364.4" id="proteinCircle" stroke-linecap="round" style="transition:stroke-dashoffset 1s ease"/>
+            </svg>
+            <div class="protein-circle-text">
+              <div class="protein-pct" id="proteinPct">0%</div>
+              <div class="protein-label" id="proteinGrams">0g / 0g</div>
+            </div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="proteinBar" style="width:0%"></div></div>
+          <div style="margin-top:6px;font-size:12px;color:var(--text-muted)" id="proteinStatus">Set your goal to get started</div>
+        </div>
+        <div class="card card-pad" style="margin-bottom:14px">
+          <div class="section-header" id="t-addProtein">➕ Add Protein Intake</div>
+          <div style="display:flex;gap:10px;margin-bottom:10px">
+            <input type="text" id="foodNameInput" placeholder="Food (e.g. Egg)" style="flex:1.5">
+            <input type="number" id="proteinAmountInput" placeholder="g" style="flex:0.8">
+            <button class="btn-primary" style="width:auto;padding:12px 16px" onclick="addProtein()"><i class="fas fa-plus"></i></button>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div class="section-header" style="margin:0" id="t-todayLog">Today's Log</div>
+            <button onclick="clearProteinLog()" style="font-size:11px;color:#e74c3c;background:none;border:none;cursor:pointer" id="t-clear">Clear All</button>
+          </div>
+          <div id="proteinLog"><div class="empty-state"><div class="empty-icon">🥩</div><div class="empty-text" id="t-noProtein">No protein logged yet. Add your meals!</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY PAGE -->
+    <div class="page hidden" id="page-history">
+      <div class="section-pad">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div class="section-title" id="t-scanHistory">🕐 Scan History</div>
+          <button onclick="clearHistory()" style="font-size:11px;color:#e74c3c;background:none;border:none;cursor:pointer" id="t-clearHist">Clear</button>
+        </div>
+        <div id="historyList"></div>
+        <!-- AD ZONE 4: HISTORY BOTTOM BANNER -->
+        <!--
+          ==========================================
+          ADSTERRA AD ZONE 4: HISTORY BOTTOM BANNER
+          Paste Adsterra script below:
+          ==========================================
+        -->
+        <div class="ad-container" id="adHistoryBanner">
+          <span>📢 Ad Zone 4 – History Bottom Banner (paste Adsterra script here)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRIVACY POLICY PAGE -->
+    <div class="page hidden" id="page-privacy">
+      <div class="privacy-section">
+        <h2 id="t-privacyTitle">🔐 Privacy Policy</h2>
+        <p id="t-privacyDate" style="margin-bottom:8px;font-size:12px">Last updated: January 2025</p>
+        <h3>Overview</h3><p id="t-privacyOverview">NutriScan AI is completely privacy-respecting. We believe your health data is yours alone.</p>
+        <h3>Data Collection</h3><p id="t-privacyData">We do NOT collect any personal data. No registration required. All data stays on your device.</p>
+        <h3>Images</h3><p id="t-privacyImages">Images are processed entirely on your device. Images are NOT uploaded to any server. We have no access to your photos.</p>
+        <h3>Local Storage</h3><p id="t-privacyStorage">Scan history and settings are saved locally using localStorage. This data never leaves your device.</p>
+        <h3>Advertisements</h3><p id="t-privacyAds">This app displays third-party ads via Adsterra network. Adsterra may use cookies as per their privacy policy. We do not control their data practices.</p>
+        <h3>Educational Purpose</h3><p id="t-privacyEdu">All nutritional values are ESTIMATES for educational purposes only. Not medical advice. Consult a registered dietitian for personalized guidance.</p>
+        <h3>Children's Privacy</h3><p id="t-privacyKids">This app is not directed at children under 13.</p>
+        <h3>Contact</h3><p id="t-privacyContact">For privacy concerns, contact us via the app store listing.</p>
+        <br>
+        <button class="btn-outline" onclick="showPage('home')"><i class="fas fa-arrow-left"></i><span id="t-backHome">Back to Home</span></button>
+        <br><br>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="showPage('home')"><i class="fas fa-home"></i><span id="t-navHome">Home</span><div class="nav-dot"></div></button>
+    <button class="nav-item" id="nav-scan" onclick="showPage('scan')"><i class="fas fa-camera"></i><span id="t-navScan">Scan</span><div class="nav-dot"></div></button>
+    <button class="nav-item" id="nav-bmi" onclick="showPage('bmi')"><i class="fas fa-weight"></i><span id="t-navBMI">BMI</span><div class="nav-dot"></div></button>
+    <button class="nav-item" id="nav-protein" onclick="showPage('protein')"><i class="fas fa-dumbbell"></i><span id="t-navProtein">Protein</span><div class="nav-dot"></div></button>
+    <button class="nav-item" id="nav-history" onclick="showPage('history');loadHistory()"><i class="fas fa-history"></i><span id="t-navHistory">History</span><div class="nav-dot"></div></button>
+  </nav>
+</div>
+
+<!--
+  ==========================================
+  ADSTERRA AD ZONE 3: INTERSTITIAL (every 3 scans)
+  Paste Adsterra Interstitial/Popunder script here:
+  ==========================================
+-->
+<!-- <script> ADSTERRA_INTERSTITIAL_ZONE_3 </script> -->
+
+<!--
+  ==========================================
+  ADSTERRA AD ZONE 5: EXIT POPUP
+  Paste Adsterra Exit Intent script here:
+  ==========================================
+-->
+<!-- <script> ADSTERRA_EXIT_POPUP_ZONE_5 </script> -->
+
+<script>
+'use strict';
+
+// =====================
+// FOOD NUTRITION DATABASE
+// =====================
+const DB = {
+  apple:   {name:'Apple',emoji:'🍎',cal:52,prot:0.3,carbs:14,fat:0.2,fiber:2.4,vit:4.6,ingredients:['Fructose','Glucose','Sucrose','Dietary fiber','Polyphenols','Vitamin C','Potassium','Water (86%)'],benefits:['Supports heart health','Rich in antioxidants','Aids digestion','May lower cholesterol','Boosts immunity','Hydrating & low calorie','Supports gut microbiome'],sideEffects:['High sugar – limit if diabetic','May cause bloating in excess','Pesticide residue – wash thoroughly'],goalText:{loss:'Excellent weight loss snack! Low calorie, high fiber keeps you full longer.',muscle:'Great pre-workout snack for quick energy. Pair with protein.',gain:'Add peanut butter dip to significantly increase calorie density.'}},
+  banana:  {name:'Banana',emoji:'🍌',cal:89,prot:1.1,carbs:23,fat:0.3,fiber:2.6,vit:10.3,ingredients:['Natural sugars','Potassium','Magnesium','Vitamin B6','Vitamin C','Resistant starch','Dopamine precursors'],benefits:['Instant energy boost','Heart health & BP control','Aids muscle recovery','Mood enhancer (B6)','Good for gut health','Pre/post workout fuel','Rich in potassium'],sideEffects:['High GI – avoid excess with diabetes','Overconsumption causes weight gain','May trigger migraines in sensitive people'],goalText:{loss:'Limit to 1/day – high sugar. Pair with nuts to slow digestion.',muscle:'Best pre-workout food! Eat 30 min before exercise.',gain:'Banana smoothie with milk and oats = excellent calorie-dense meal.'}},
+  mango:   {name:'Mango',emoji:'🥭',cal:60,prot:0.8,carbs:15,fat:0.4,fiber:1.6,vit:36.4,ingredients:['Vitamin A (beta-carotene)','Vitamin C','Folate','Natural sugars','Fiber','Polyphenols','Mangiferin'],benefits:['Boosts immunity','Eye health (Vitamin A)','Anti-inflammatory','Aids digestion','Skin health','Reduces cancer risk','Supports heart health'],sideEffects:['High sugar – moderate for diabetics','Excess causes weight gain','May cause allergies in sensitive people'],goalText:{loss:'Enjoy in small portions – tropical fruits are sugar-rich.',muscle:'Great post-workout recovery fruit with Vitamin C.',gain:'Mango lassi or smoothie adds excellent calories.'}},
+  orange:  {name:'Orange',emoji:'🍊',cal:47,prot:0.9,carbs:12,fat:0.1,fiber:2.4,vit:53.2,ingredients:['Vitamin C (high)','Folate','Potassium','Flavonoids','Calcium','Thiamine','Hesperidin'],benefits:['Immunity booster','Iron absorption aid','Skin health','Reduces inflammation','Heart protective','Kidney stone prevention','Anti-cancer properties'],sideEffects:['Acidic – may worsen acid reflux','Tooth enamel erosion with excess','Drug interactions for some'],goalText:{loss:'Perfect weight loss snack – very low calorie and filling.',muscle:'Vitamin C helps repair muscle tissue post-workout.',gain:'Orange juice with meals adds extra easy calories.'}},
+  rice:    {name:'White Rice',emoji:'🍚',cal:130,prot:2.7,carbs:28,fat:0.3,fiber:0.4,vit:0.0,ingredients:['Starch (amylose/amylopectin)','Thiamine (B1)','Niacin (B3)','Folate','Manganese','Selenium','Iron (fortified)'],benefits:['Quick energy source','Easy to digest','Gluten-free','Pairs well with any protein','Regulates bowel movement','Provides sustained energy','Low in fat'],sideEffects:['High glycemic index','Lacks fiber vs brown rice','Arsenic concerns with excess','Weight gain if portions are large'],goalText:{loss:'Limit to 1 cup cooked. Prefer brown rice for better fiber content.',muscle:'Excellent carb source post-workout. Eat with dal or chicken.',gain:'2-3 cups with ghee and lentils = solid bulking meal.'}},
+  dal:     {name:'Lentil Dal',emoji:'🍲',cal:116,prot:9.0,carbs:20,fat:0.4,fiber:7.9,vit:3.8,ingredients:['Plant protein','Complex carbohydrates','Iron','Folate','Magnesium','Polyphenols','Dietary fiber','Zinc'],benefits:['Excellent protein source','Heart health (lowers cholesterol)','Stabilizes blood sugar','Iron for anemia prevention','High fiber for gut health','Weight management','Muscle building for vegetarians'],sideEffects:['May cause bloating/gas','Phytic acid reduces mineral absorption','Not for those with gout (purines)'],goalText:{loss:'Perfect weight loss food – high protein, high fiber, low fat.',muscle:'Pair with rice + ghee for complete amino acid profile.',gain:'Add extra ghee and eat with rice for a calorie-dense meal.'}},
+  egg:     {name:'Egg',emoji:'🥚',cal:155,prot:13.0,carbs:1.1,fat:11,fiber:0.0,vit:1.1,ingredients:['Complete protein (all amino acids)','Choline','Vitamin D','Vitamin B12','Selenium','Lutein & Zeaxanthin','Healthy fats (egg yolk)'],benefits:['Highest quality protein','Brain health (choline)','Eye protection (lutein)','Bone health (Vitamin D)','Muscle building','Satiety & weight control','Heart health (HDL boost)'],sideEffects:['High cholesterol in yolk – limit if heart issues','Salmonella risk if undercooked','Egg allergy in some people','Saturated fat concerns'],goalText:{loss:'2-3 egg whites + 1 yolk scramble = perfect low-cal high-protein meal.',muscle:'3-5 whole eggs/day is ideal for muscle building.',gain:'6 eggs per day with whole milk shake for serious bulking.'}},
+  chicken: {name:'Chicken Breast',emoji:'🍗',cal:165,prot:31.0,carbs:0.0,fat:3.6,fiber:0.0,vit:0.5,ingredients:['Complete protein','Niacin (B3)','Vitamin B6','Phosphorus','Selenium','Leucine','Tryptophan'],benefits:['Highest protein per calorie','Lean muscle building','Supports immune function','Rich in B vitamins','Bone & teeth health','Mood regulation (tryptophan)','Weight management'],sideEffects:['Overcooking reduces nutrients','Antibiotic concerns – prefer organic','High purine for gout patients','Boring without seasoning!'],goalText:{loss:'Best protein source for weight loss – very low fat, very high protein.',muscle:'200g/day is the gold standard for muscle building.',gain:'Chicken with heavy sauces and extra rice helps gain weight.'}},
+  pizza:   {name:'Pizza',emoji:'🍕',cal:285,prot:12.0,carbs:36,fat:10,fiber:2.3,vit:1.2,ingredients:['Refined flour (base)','Mozzarella cheese','Tomato sauce','Yeast','Salt','Olive oil','Various toppings'],benefits:['Lycopene from tomato sauce','Calcium from cheese','Quick energy source','Protein from cheese','Mood booster','Social enjoyment food','Some fiber from toppings'],sideEffects:['High sodium','High in refined carbs','Calorie-dense – easy to overeat','Low in vegetables usually','Saturated fat from cheese'],goalText:{loss:'Limit to 1 slice. Choose thin crust with veggie toppings.',muscle:'Post-workout pizza can replenish carbs but choose wisely.',gain:'2-3 slices with extra cheese helps with calorie surplus.'}},
+  salad:   {name:'Green Salad',emoji:'🥗',cal:15,prot:1.3,carbs:2.9,fat:0.2,fiber:1.8,vit:28.1,ingredients:['Leafy greens','Cucumber','Tomato','Onion','Vitamin K','Folate','Antioxidants','Chlorophyll'],benefits:['Very low calorie','High in vitamins K, A, C','Gut health fiber','Hydrating','Anti-inflammatory','Blood sugar control','Rich in antioxidants'],sideEffects:['Very low calories – not satisfying alone','Raw veggies may cause gas','Dressing can add excess calories','Limited protein'],goalText:{loss:'Base every meal around salad. Add lean protein to make it complete.',muscle:'Add chicken, nuts, seeds to make it muscle-building.',gain:'Add avocado, nuts, olive oil dressing to increase calories.'}},
+  milk:    {name:'Whole Milk',emoji:'🥛',cal:61,prot:3.2,carbs:4.8,fat:3.3,fiber:0.0,vit:1.2,ingredients:['Calcium (high)','Protein (casein + whey)','Vitamin D','Vitamin B12','Potassium','Phosphorus','Riboflavin (B2)'],benefits:['Bone strength (calcium + D)','Complete protein source','Muscle recovery after workout','Immune support','Brain health (B12)','Hydration','Growth in children'],sideEffects:['Lactose intolerance issues','Saturated fat in excess','Acne trigger for some','May worsen mucus/congestion'],goalText:{loss:'Switch to low-fat milk. Limit to 1 glass per day.',muscle:'2-3 glasses/day + protein powder = perfect muscle drink.',gain:'Whole milk + banana + oats shake = 500+ calorie meal.'}},
+  bread:   {name:'Whole Wheat Bread',emoji:'🍞',cal:247,prot:13.0,carbs:41,fat:4.2,fiber:6.0,vit:0.0,ingredients:['Whole wheat flour','Water','Yeast','Salt','Gluten','B vitamins (thiamine, folate, niacin)','Dietary fiber'],benefits:['Energy for the brain','Fiber for digestion','B vitamins for metabolism','Iron and zinc','Satiety','Better than white bread','Supports heart health'],sideEffects:['Gluten – avoid with celiac disease','High in carbs','May spike blood sugar','Some brands contain added sugar'],goalText:{loss:'2 slices with eggs = balanced breakfast. Avoid white bread.',muscle:'Great carb base – eat with peanut butter and eggs.',gain:'3-4 slices with butter and jam adds easy calories.'}},
+  oats:    {name:'Oatmeal',emoji:'🥣',cal:389,prot:17.0,carbs:66,fat:7.0,fiber:10.6,vit:0.0,ingredients:['Beta-glucan fiber','Avenanthramides (antioxidants)','Manganese','Phosphorus','Magnesium','Zinc','B vitamins'],benefits:['Lowers LDL cholesterol','Stabilizes blood sugar','Sustained energy release','Gut health (prebiotic)','Heart health','Weight management','Reduces inflammation'],sideEffects:['Cross-contamination with gluten','Excess may cause bloating','Phytic acid reduces mineral absorption','High calorie if eaten in large amounts'],goalText:{loss:'Best breakfast for weight loss! High fiber keeps cravings low.',muscle:'Pre-workout oats with milk and banana = ideal fuel.',gain:'Oats with whole milk, banana, peanut butter = 600+ kcal meal.'}},
+};
+
+function randomFood() {
+  const keys = Object.keys(DB);
+  return keys[Math.floor(Math.random()*keys.length)];
+}
+
+// =====================
+// LANGUAGE DICTIONARY
+// =====================
+const DICT = {
+  en:{greeting:'Good day! Ready to eat healthy?',heroTitle:'What did you eat today? 🥦',heroBmi:'Scan food • Track protein • Calculate BMI',todaySummary:"Today's Summary",scans:'Scans',calories:'Calories',protein:'Protein',quickActions:'Quick Actions',camera:'Camera Scan',cameraSub:'Scan with camera',gallery:'Gallery Upload',gallerySub:'Choose from gallery',bmi:'BMI Calculator',bmiSub:'Check your BMI',protTrack:'Protein Tracker',protTrackSub:'Daily protein goal',uploadTitle:'Tap to Scan Food',uploadSub:"Camera or gallery – we'll analyze it!",analyzing:'🤖 AI is analyzing your food...',btnCamera:'Camera',btnGallery:'Gallery',nCal:'Calories',nProt:'Protein',nCarb:'Carbs',nFat:'Fat',nFib:'Fiber',nVit:'Vitamins',ingredients:'🧪 Ingredients Breakdown',benefits:'✅ Health Benefits',sideEffects:'⚠️ Side Effects & Warnings',dietGoal:'🎯 Diet Goal Suggestion',share:'Share Results',disclaimerTitle:'Disclaimer:',disclaimerText:'This app provides estimated nutritional values for educational purposes only. Not a substitute for professional medical or dietary advice.',bmiCalc:'⚖️ BMI Calculator',weight:'Weight (kg)',height:'Height (cm)',calcBMI:'Calculate BMI',bmiChart:'📊 BMI Categories',proteinTracker:'💪 Daily Protein Tracker',dailyGoal:'Daily Protein Goal (grams)',addProtein:'➕ Add Protein Intake',todayLog:"Today's Log",clear:'Clear All',noProtein:'No protein logged yet. Add your meals!',scanHistory:'🕐 Scan History',clearHist:'Clear',privacyTitle:'🔐 Privacy Policy',privacyDate:'Last updated: January 2025',privacyOverview:'NutriScan AI is completely privacy-respecting. Your health data is yours alone.',privacyData:'We do NOT collect any personal data. No registration required. All data stays on your device.',privacyImages:'Images are processed on your device only. NOT uploaded to any server.',privacyStorage:'Scan history and settings are saved locally. This data never leaves your device.',privacyAds:'Ads are served by Adsterra, a third-party network with their own privacy policy.',privacyEdu:'All nutritional values are ESTIMATES for educational purposes only. Not medical advice.',privacyKids:'This app is not directed at children under 13.',privacyContact:'For privacy concerns, contact us via the app store listing.',backHome:'Back to Home',navHome:'Home',navScan:'Scan',navBMI:'BMI',navProtein:'Protein',navHistory:'History'},
+  hi:{greeting:'नमस्ते! आज स्वस्थ खाएं!',heroTitle:'आज आपने क्या खाया? 🥦',heroBmi:'खाना स्कैन • प्रोटीन ट्रैक • BMI जानें',todaySummary:'आज का सारांश',scans:'स्कैन',calories:'कैलोरी',protein:'प्रोटीन',quickActions:'त्वरित कार्य',camera:'कैमरा स्कैन',cameraSub:'कैमरे से स्कैन करें',gallery:'गैलरी अपलोड',gallerySub:'गैलरी से चुनें',bmi:'BMI कैलकुलेटर',bmiSub:'अपना BMI जानें',protTrack:'प्रोटीन ट्रैकर',protTrackSub:'दैनिक प्रोटीन लक्ष्य',uploadTitle:'खाना स्कैन करें',uploadSub:'कैमरा या गैलरी – हम विश्लेषण करेंगे!',analyzing:'🤖 AI आपका खाना विश्लेषण कर रहा है...',btnCamera:'कैमरा',btnGallery:'गैलरी',nCal:'कैलोरी',nProt:'प्रोटीन',nCarb:'कार्ब्स',nFat:'वसा',nFib:'फाइबर',nVit:'विटामिन',ingredients:'🧪 सामग्री विवरण',benefits:'✅ स्वास्थ्य लाभ',sideEffects:'⚠️ दुष्प्रभाव',dietGoal:'🎯 आहार लक्ष्य',share:'परिणाम साझा करें',disclaimerTitle:'अस्वीकरण:',disclaimerText:'यह ऐप केवल शैक्षिक उद्देश्यों के लिए अनुमानित पोषण मूल्य प्रदान करती है। यह चिकित्सा सलाह का विकल्प नहीं है।',bmiCalc:'⚖️ BMI कैलकुलेटर',weight:'वजन (किग्रा)',height:'ऊंचाई (सेमी)',calcBMI:'BMI जानें',bmiChart:'📊 BMI श्रेणियां',proteinTracker:'💪 दैनिक प्रोटीन ट्रैकर',dailyGoal:'दैनिक प्रोटीन लक्ष्य (ग्राम)',addProtein:'➕ प्रोटीन जोड़ें',todayLog:'आज का लॉग',clear:'सब साफ़ करें',noProtein:'अभी तक कोई प्रोटीन लॉग नहीं।',scanHistory:'🕐 स्कैन इतिहास',clearHist:'साफ़ करें',privacyTitle:'🔐 गोपनीयता नीति',privacyDate:'अंतिम अपडेट: जनवरी 2025',privacyOverview:'NutriScan AI पूरी तरह गोपनीयता का सम्मान करता है।',privacyData:'हम कोई व्यक्तिगत डेटा एकत्र नहीं करते। सब आपके डिवाइस पर रहता है।',privacyImages:'स्कैन की गई छवियां केवल आपके डिवाइस पर प्रोसेस होती हैं।',privacyStorage:'डेटा localStorage में स्थानीय रूप से सहेजा जाता है।',privacyAds:'विज्ञापन Adsterra नेटवर्क द्वारा प्रदान किए जाते हैं।',privacyEdu:'सभी पोषण मूल्य केवल शैक्षिक उद्देश्यों के लिए अनुमानित हैं।',privacyKids:'यह ऐप 13 वर्ष से कम उम्र के बच्चों के लिए नहीं है।',privacyContact:'गोपनीयता के लिए ऐप स्टोर लिस्टिंग से संपर्क करें।',backHome:'होम पर वापस जाएं',navHome:'होम',navScan:'स्कैन',navBMI:'BMI',navProtein:'प्रोटीन',navHistory:'इतिहास'},
+};
+
+// =====================
+// STATE
+// =====================
+let lang = localStorage.getItem('lang') || 'en';
+let dark = localStorage.getItem('dark') === '1';
+let currentPage = 'home';
+let currentFood = null;
+let currentGoal = 'loss';
+let scanCount = parseInt(localStorage.getItem('scanCount') || '0');
+let interCount = parseInt(localStorage.getItem('interCount') || '0');
+let proteinGoal = parseInt(localStorage.getItem('proteinGoal') || '0');
+let proteinLog = JSON.parse(localStorage.getItem('proteinLog') || '[]');
+
+// =====================
+// INIT
+// =====================
+window.addEventListener('DOMContentLoaded', () => {
+  if (dark) document.body.classList.add('dark');
+  updateDarkIcon();
+  applyLang();
+  updateHomeStats();
+  loadProteinTracker();
+  setTimeout(() => { document.getElementById('splash').style.display='none'; }, 2900);
+});
+
+// =====================
+// PAGE NAV
+// =====================
+const pageTitles = {
+  home: '', scan: '🔍 Scan Food', bmi: '⚖️ BMI Calculator',
+  protein: '💪 Protein Tracker', history: '🕐 Scan History', privacy: '🔐 Privacy Policy'
+};
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => {
+    const id = p.id.replace('page-','');
+    if (id === name) { p.classList.remove('hidden','slide-left'); }
+    else if (id === currentPage) { p.classList.add('slide-left'); p.classList.remove('hidden'); }
+    else { p.classList.add('hidden'); p.classList.remove('slide-left'); }
+  });
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById('nav-'+name);
+  if (nav) nav.classList.add('active');
+  playSound('nav'); // 🔊 nav tick
+  // Update top bar
+  const isHome = name === 'home';
+  document.getElementById('backBtn').style.display = isHome ? 'none' : 'flex';
+  document.getElementById('mainLogo').style.display = isHome ? 'block' : 'none';
+  document.getElementById('pageTitle').style.display = isHome ? 'none' : 'block';
+  document.getElementById('pageTitle').textContent = pageTitles[name] || '';
+  document.getElementById('privacyBtn').style.display = isHome ? 'flex' : 'none';
+  currentPage = name;
+}
+function goBack() {
+  showPage('home');
+}
+
+// =====================
+// SOUND SYSTEM (Web Audio API - no external files needed)
+// =====================
+var audioCtx = null;
+var soundEnabled = true;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+  return audioCtx;
+}
+
+function playSound(type) {
+  if (!soundEnabled) return;
+  var ctx = getAudioCtx();
+  if (!ctx) return;
+  // Resume context if suspended (browser autoplay policy)
+  if (ctx.state === 'suspended') ctx.resume();
+
+  var osc = ctx.createOscillator();
+  var gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  var now = ctx.currentTime;
+
+  if (type === 'click') {
+    // Short soft click
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, now);
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.start(now); osc.stop(now + 0.08);
+
+  } else if (type === 'scan') {
+    // Camera shutter sound: descending beep
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1200, now);
+    osc.frequency.exponentialRampToValueAtTime(600, now + 0.18);
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.start(now); osc.stop(now + 0.2);
+
+    // Second layer: shutter click tone
+    var osc2 = ctx.createOscillator();
+    var gain2 = ctx.createGain();
+    osc2.connect(gain2); gain2.connect(ctx.destination);
+    osc2.type = 'square';
+    osc2.frequency.setValueAtTime(2400, now + 0.05);
+    gain2.gain.setValueAtTime(0.08, now + 0.05);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc2.start(now + 0.05); osc2.stop(now + 0.15);
+
+  } else if (type === 'success') {
+    // Happy 3-note chime: C-E-G
+    var notes = [523, 659, 784];
+    notes.forEach(function(freq, i) {
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, now + i * 0.12);
+      g.gain.setValueAtTime(0.0, now + i * 0.12);
+      g.gain.linearRampToValueAtTime(0.22, now + i * 0.12 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.2);
+      o.start(now + i * 0.12);
+      o.stop(now + i * 0.12 + 0.22);
+    });
+
+  } else if (type === 'error') {
+    // Low error buzz
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(180, now);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    osc.start(now); osc.stop(now + 0.25);
+
+  } else if (type === 'nav') {
+    // Soft navigation tick
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(440, now);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.start(now); osc.stop(now + 0.06);
+
+  } else if (type === 'add') {
+    // Positive pop for adding protein
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, now);
+    osc.frequency.linearRampToValueAtTime(880, now + 0.1);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.start(now); osc.stop(now + 0.15);
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  var btn = document.getElementById('soundBtn');
+  btn.textContent = soundEnabled ? '🔊' : '🔇';
+  showToast(soundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF');
+}
+
+// =====================
+// CAMERA / GALLERY
+// Best approach: use <label for> trick which is 100% reliable
+// Camera = capture="environment"  |  Gallery = no capture
+// =====================
+function triggerCamera(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  playSound('click');
+  openFilePicker(true);
+}
+function triggerGallery(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  playSound('click');
+  openFilePicker(false);
+}
+function showScanModal() {
+  openFilePicker(false);
+}
+function openFilePicker(useCamera) {
+  // Remove any old picker
+  var old = document.getElementById('_nutri_picker');
+  if (old) old.remove();
+
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.id = '_nutri_picker';
+  inp.accept = 'image/*';
+
+  // KEY: capture attribute must be set BEFORE appending to DOM
+  if (useCamera) {
+    inp.capture = 'environment'; // standard property assignment (not setAttribute)
+  }
+
+  // Make it visible enough for user gesture but visually hidden
+  inp.style.cssText = [
+    'position:fixed',
+    'top:0', 'left:0',
+    'width:100vw', 'height:100vh',
+    'opacity:0',
+    'z-index:-1',
+    'cursor:pointer'
+  ].join(';');
+
+  document.body.appendChild(inp);
+
+  inp.addEventListener('change', function(ev) {
+    handleImage(ev);
+    inp.remove();
+  });
+
+  // Direct click — this is a genuine user gesture chain so browsers allow it
+  inp.click();
+}
+function toggleLang() {
+  lang = lang === 'en' ? 'hi' : 'en';
+  localStorage.setItem('lang', lang);
+  applyLang();
+}
+function applyLang() {
+  document.getElementById('langToggle').textContent = lang === 'en' ? 'हिं' : 'EN';
+  const d = DICT[lang];
+  for (const [k,v] of Object.entries(d)) {
+    const el = document.getElementById('t-'+k);
+    if (el) el.textContent = v;
+  }
+}
+function T(k) { return (DICT[lang] && DICT[lang][k]) || DICT.en[k] || k; }
+
+// =====================
+// DARK MODE
+// =====================
+function toggleDark() {
+  dark = !dark;
+  document.body.classList.toggle('dark', dark);
+  localStorage.setItem('dark', dark ? '1' : '0');
+  updateDarkIcon();
+}
+function updateDarkIcon() {
+  document.getElementById('darkIcon').className = dark ? 'fas fa-sun' : 'fas fa-moon';
+}
+
+// =====================
+// LANGUAGE
+// =====================
+function handleImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  // Reset input so same file can be re-selected
+  e.target.value = '';
+  showPage('scan');
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('previewImg');
+    img.src = ev.target.result; img.style.display = 'block';
+    document.getElementById('uploadPrompt').style.display = 'none';
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    document.getElementById('resultSection').style.display = 'none';
+    playSound('scan'); // 📷 Camera shutter sound
+    setTimeout(() => analyzeFood(file.name), 2200);
+  };
+  reader.readAsDataURL(file);
+}
+
+// =====================
+// ANALYZE FOOD
+// =====================
+function analyzeFood(filename) {
+  const lower = filename.toLowerCase();
+  let key = randomFood();
+  for (const k of Object.keys(DB)) { if (lower.includes(k)) { key = k; break; } }
+  const food = DB[key];
+  currentFood = food;
+  scanCount++; interCount++;
+  localStorage.setItem('scanCount', scanCount);
+  localStorage.setItem('interCount', interCount);
+  const tc = parseInt(localStorage.getItem('todayCals') || '0') + food.cal;
+  const tp = parseFloat(localStorage.getItem('todayProt') || '0') + food.prot;
+  localStorage.setItem('todayCals', tc);
+  localStorage.setItem('todayProt', tp.toFixed(1));
+  updateHomeStats();
+  saveHistory(food);
+  if (interCount % 3 === 0) triggerInterstitial();
+  document.getElementById('loadingOverlay').style.display = 'none';
+  document.getElementById('resultSection').style.display = 'block';
+  playSound('success'); // 🎵 Success chime when result appears
+  document.getElementById('resultEmoji').textContent = food.emoji;
+  document.getElementById('resultName').textContent = food.name;
+  document.getElementById('resultServing').textContent = 'Per 100g • Estimated values';
+  document.getElementById('nCalories').textContent = food.cal;
+  document.getElementById('nProtein').textContent = food.prot;
+  document.getElementById('nCarbs').textContent = food.carbs;
+  document.getElementById('nFat').textContent = food.fat;
+  document.getElementById('nFiber').textContent = food.fiber;
+  document.getElementById('nVit').textContent = food.vit;
+  document.getElementById('ingredientsList').innerHTML = food.ingredients.map((i,idx) =>
+    `<div class="ingredient-item" style="animation-delay:${idx*0.05}s"><div class="ingredient-dot"></div><span>${i}</span></div>`).join('');
+  const bIcons = ['💚','🫀','💊','🧠','⚡','🌿','🛡️'];
+  document.getElementById('benefitsList').innerHTML = food.benefits.map((b,i) =>
+    `<div class="benefit-card" style="animation-delay:${i*0.07}s"><div class="benefit-icon">${bIcons[i]||'✅'}</div><div class="benefit-text">${b}</div></div>`).join('');
+  document.getElementById('sideEffectsBody').innerHTML = food.sideEffects.map(s =>
+    `<div class="warning-item"><i class="fas fa-exclamation-triangle"></i>${s}</div>`).join('');
+  document.getElementById('gt-loss').classList.add('active');
+  document.getElementById('gt-muscle').classList.remove('active');
+  document.getElementById('gt-gain').classList.remove('active');
+  currentGoal = 'loss';
+  document.getElementById('goalSuggestionText').textContent = food.goalText.loss;
+}
+
+// =====================
+// GOAL TABS
+// =====================
+function selectGoal(goal, el) {
+  currentGoal = goal;
+  document.querySelectorAll('.goal-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (currentFood) document.getElementById('goalSuggestionText').textContent = currentFood.goalText[goal] || 'Eat in moderation!';
+}
+
+// =====================
+// ACCORDION
+// =====================
+function toggleAccordion(header) {
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('i');
+  body.classList.toggle('open');
+  icon.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0)';
+}
+
+// =====================
+// BMI CALCULATOR
+// =====================
+function calcBMI() {
+  const w = parseFloat(document.getElementById('bmiWeight').value);
+  const h = parseFloat(document.getElementById('bmiHeight').value) / 100;
+  if (!w || !h || w<20 || h<1) { showToast('Please enter valid values'); return; }
+  const bmi = (w/(h*h)).toFixed(1);
+  let cat, color, advice, pct;
+  if (bmi < 18.5)    { cat='Underweight'; color='#3498db'; advice='Increase calorie intake with nutritious, calorie-dense foods.'; pct=12; }
+  else if (bmi < 25) { cat='Normal ✅'; color='#2ecc71'; advice='Great! You are at a healthy weight. Maintain with balanced diet and exercise.'; pct=35; }
+  else if (bmi < 30) { cat='Overweight'; color='#f39c12'; advice='Consider increasing physical activity and reducing processed foods.'; pct=60; }
+  else               { cat='Obese'; color='#e74c3c'; advice='Please consult a doctor. Focus on lifestyle changes with professional guidance.'; pct=84; }
+  document.getElementById('bmiValue').textContent = bmi;
+  document.getElementById('bmiValue').style.color = color;
+  document.getElementById('bmiCategory').textContent = cat;
+  document.getElementById('bmiCategory').style.cssText = `background:${color}22;color:${color}`;
+  document.getElementById('bmiAdvice').textContent = advice;
+  document.getElementById('bmiPointer').style.left = pct+'%';
+  const r = document.getElementById('bmiResult');
+  r.style.display = 'flex'; r.style.animation = 'fadeIn 0.5s ease';
+  playSound(bmi >= 18.5 && bmi < 25 ? 'success' : 'click');
+}
+
+// =====================
+// PROTEIN TRACKER
+// =====================
+function loadProteinTracker() {
+  if (proteinGoal) document.getElementById('proteinGoalInput').value = proteinGoal;
+  updateProteinUI();
+}
+function setProteinGoal() {
+  const v = parseInt(document.getElementById('proteinGoalInput').value);
+  if (!v || v<1) { showToast('Enter a valid protein goal'); return; }
+  proteinGoal = v;
+  localStorage.setItem('proteinGoal', v);
+  updateProteinUI();
+  showToast('Goal set: '+v+'g protein/day 💪');
+}
+function addProtein() {
+  const name = document.getElementById('foodNameInput').value.trim();
+  const amt = parseFloat(document.getElementById('proteinAmountInput').value);
+  if (!name || !amt || amt<=0) { playSound('error'); showToast('Enter food name and protein amount'); return; }
+  proteinLog.push({ name, protein:amt, time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) });
+  localStorage.setItem('proteinLog', JSON.stringify(proteinLog));
+  document.getElementById('foodNameInput').value = '';
+  document.getElementById('proteinAmountInput').value = '';
+  updateProteinUI();
+  playSound('add'); // 🎵 positive pop sound
+  showToast(`+${amt}g protein added! 💪`);
+}
+function clearProteinLog() {
+  proteinLog = [];
+  localStorage.setItem('proteinLog', '[]');
+  updateProteinUI();
+}
+function updateProteinUI() {
+  const total = proteinLog.reduce((s,i)=>s+i.protein,0);
+  const pct = proteinGoal ? Math.min(100, Math.round(total/proteinGoal*100)) : 0;
+  const circ = 364.4;
+  document.getElementById('proteinCircle').style.strokeDashoffset = circ - (circ*pct/100);
+  document.getElementById('proteinPct').textContent = pct+'%';
+  document.getElementById('proteinGrams').textContent = `${total.toFixed(1)}g / ${proteinGoal}g`;
+  document.getElementById('proteinBar').style.width = pct+'%';
+  document.getElementById('proteinStatus').textContent = pct>=100 ? '🎉 Goal achieved!' : pct>50 ? '🔥 More than halfway there!' : proteinGoal ? '💪 Keep eating protein!' : T('noProtein');
+  const logEl = document.getElementById('proteinLog');
+  if (!proteinLog.length) { logEl.innerHTML = `<div class="empty-state"><div class="empty-icon">🥩</div><div class="empty-text">${T('noProtein')}</div></div>`; return; }
+  logEl.innerHTML = [...proteinLog].reverse().map((i,idx)=>
+    `<div class="food-log-item" style="animation-delay:${idx*0.04}s"><span style="font-weight:600">${i.name}</span><span style="color:var(--text-muted);font-size:12px">${i.time}</span><span style="color:var(--primary);font-weight:700">+${i.protein}g</span></div>`
+  ).join('');
+}
+
+// =====================
+// HISTORY
+// =====================
+function saveHistory(food) {
+  let h = JSON.parse(localStorage.getItem('scanHistory') || '[]');
+  h.unshift({ name:food.name, emoji:food.emoji, cal:food.cal, time:new Date().toLocaleString() });
+  if (h.length>10) h = h.slice(0,10);
+  localStorage.setItem('scanHistory', JSON.stringify(h));
+}
+function loadHistory() {
+  const h = JSON.parse(localStorage.getItem('scanHistory') || '[]');
+  const el = document.getElementById('historyList');
+  if (!h.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">No scans yet. Scan your first food!</div></div>`; return; }
+  el.innerHTML = h.map((item,i)=>
+    `<div class="history-item" style="animation-delay:${i*0.05}s" onclick="reopenResult('${Object.keys(DB).find(k=>DB[k].name===item.name)||'apple'}')">
+      <div class="history-emoji">${item.emoji}</div>
+      <div><div class="history-name">${item.name}</div><div class="history-cal">🔥 ${item.cal} kcal per 100g</div></div>
+      <div class="history-time">${item.time.split(',')[0]||item.time}</div>
+    </div>`
+  ).join('');
+}
+function clearHistory() {
+  localStorage.removeItem('scanHistory');
+  localStorage.setItem('scanCount','0');
+  localStorage.setItem('todayCals','0');
+  localStorage.setItem('todayProt','0');
+  scanCount = 0;
+  loadHistory(); updateHomeStats();
+  showToast('History cleared');
+}
+function reopenResult(key) {
+  const food = DB[key] || DB.apple;
+  currentFood = food;
+  showPage('scan');
+  document.getElementById('previewImg').style.display='none';
+  document.getElementById('uploadPrompt').style.display='block';
+  document.getElementById('loadingOverlay').style.display='none';
+  document.getElementById('resultSection').style.display='block';
+  document.getElementById('resultEmoji').textContent=food.emoji;
+  document.getElementById('resultName').textContent=food.name;
+  document.getElementById('resultServing').textContent='Per 100g • Estimated values';
+  document.getElementById('nCalories').textContent=food.cal;
+  document.getElementById('nProtein').textContent=food.prot;
+  document.getElementById('nCarbs').textContent=food.carbs;
+  document.getElementById('nFat').textContent=food.fat;
+  document.getElementById('nFiber').textContent=food.fiber;
+  document.getElementById('nVit').textContent=food.vit;
+  document.getElementById('ingredientsList').innerHTML=food.ingredients.map(i=>`<div class="ingredient-item"><div class="ingredient-dot"></div><span>${i}</span></div>`).join('');
+  const bI=['💚','🫀','💊','🧠','⚡','🌿','🛡️'];
+  document.getElementById('benefitsList').innerHTML=food.benefits.map((b,i)=>`<div class="benefit-card"><div class="benefit-icon">${bI[i]||'✅'}</div><div class="benefit-text">${b}</div></div>`).join('');
+  document.getElementById('sideEffectsBody').innerHTML=food.sideEffects.map(s=>`<div class="warning-item"><i class="fas fa-exclamation-triangle"></i>${s}</div>`).join('');
+  document.getElementById('goalSuggestionText').textContent=food.goalText.loss;
+}
+
+// =====================
+// HOME STATS
+// =====================
+function updateHomeStats() {
+  document.getElementById('statScans').textContent = localStorage.getItem('scanCount') || '0';
+  document.getElementById('statCals').textContent = localStorage.getItem('todayCals') || '0';
+  document.getElementById('statProt').textContent = (parseFloat(localStorage.getItem('todayProt') || '0')).toFixed(0)+'g';
+}
+
+// =====================
+// SHARE
+// =====================
+function shareResult() {
+  if (!currentFood) return;
+  const text = `🥗 NutriScan AI Result\n📌 ${currentFood.name}\n🔥 ${currentFood.cal} kcal | 💪 ${currentFood.prot}g protein | 🌾 ${currentFood.carbs}g carbs | 🧈 ${currentFood.fat}g fat\n\n⚠️ Educational estimates only.\nScanned with NutriScan AI`;
+  if (navigator.share) { navigator.share({title:'NutriScan AI',text}).catch(()=>{}); }
+  else { navigator.clipboard.writeText(text).then(()=>showToast('Copied to clipboard! 📋')).catch(()=>showToast('Tap again to copy')); }
+}
+
+// =====================
+// TOAST
+// =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// =====================
+// INTERSTITIAL TRIGGER
+// Called every 3 scans
+// =====================
+function triggerInterstitial() {
+  /*
+    ==========================================
+    ADSTERRA AD ZONE 3: INTERSTITIAL
+    Replace this comment with your Adsterra
+    interstitial trigger function call.
+    Example: adsterraInterstitial();
+    ==========================================
+  */
+}
+
+// =====================
+// EXIT INTENT
+// =====================
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    /*
+      ==========================================
+      ADSTERRA AD ZONE 5: EXIT POPUP
+      Replace this comment with your Adsterra
+      exit popup trigger function call.
+      ==========================================
+    */
+  }
+});
+
+// Prevent double-tap zoom
+let lastT = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastT < 300) e.preventDefault();
+  lastT = now;
+}, {passive:false});
+</script>
+</body>
+</html>
